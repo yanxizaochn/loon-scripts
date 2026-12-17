@@ -88,6 +88,69 @@ async function translateText(text) {
   return { text: out.trim(), ok: anyOk };
 }
 
+function stripTags(html) {
+  return html.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+}
+
+// API 故障时的备用源：直接抓 NASA 官网 APOD 页面解析今日图
+async function fetchApodPage() {
+  const r = await get("https://science.nasa.gov/apod/");
+  if (r.status !== 200 || !r.body) throw new Error("APOD 页面 HTTP " + r.status);
+  const html = r.body;
+  const text = stripTags(html);
+
+  let title = "";
+  const h2s = [];
+  const h2re = /<h2[^>]*>([\s\S]*?)<\/h2>/gi;
+  let m;
+  while ((m = h2re.exec(html)) !== null) {
+    const t = stripTags(m[1]);
+    if (t && t !== "Suggested Searches" && t.length > 5) h2s.push(t);
+  }
+  if (h2s.length > 0) title = h2s[0];
+
+  let image = "";
+  const imgRe = /<img[^>]*>/gi;
+  let bestW = -1;
+  while ((m = imgRe.exec(html)) !== null) {
+    const tag = m[0];
+    const srcM = tag.match(/src="([^"]+)"/i);
+    if (!srcM) continue;
+    const src = srcM[1].replace(/&amp;/g, "&");
+    if (src.indexOf("/apod/") < 0) continue;
+    const wM = tag.match(/width="(\d+)"/i);
+    const w = wM ? Number(wM[1]) : 0;
+    if (w > bestW) { bestW = w; image = src; }
+  }
+
+  let explanation = "";
+  const ei = text.indexOf("Explanation:");
+  if (ei >= 0) {
+    explanation = text.slice(ei + "Explanation:".length).trim();
+    const cut = explanation.search(/Tomorrow|Discover the cosmos|NASA Official/i);
+    if (cut > 0) explanation = explanation.slice(0, cut).trim();
+    if (explanation.length > 1200) explanation = explanation.slice(0, 1200).trim();
+  }
+
+  let date = "", copyright = "NASA";
+  const dm = text.match(/Date\s+([A-Z][a-z]+ \d{1,2}, \d{4})/);
+  if (dm) date = dm[1];
+  const cm = text.match(/Credit & Copyright\s+(.+?)\s+Authors/);
+  if (cm) copyright = cm[1].trim();
+
+  if (!title && !explanation) throw new Error("APOD 页面解析失败");
+  return {
+    title: title || "NASA APOD",
+    explanation: explanation,
+    date: date,
+    copyright: copyright,
+    media_type: "image",
+    url: image,
+    hdurl: image || "https://science.nasa.gov/apod/"
+  };
+}
+
 async function main() {
   const candidates = keyCandidates();
   let data = null, src = "", lastErr = null, saw5xx = false, sawKeyErr = false;
@@ -107,6 +170,13 @@ async function main() {
       if (e.status >= 500) { saw5xx = true; continue; } // NASA 上游故障，换 key 也试一遍，最后单独提示
       throw e;
     }
+  }
+  if (!data) {
+    // API 不可用时改抓官网 APOD 页面，保证推送不断
+    try {
+      data = await fetchApodPage();
+      src = "官网页面备用源";
+    } catch (e) { /* 下面按原错误提示 */ }
   }
   if (!data) {
     if (saw5xx && !sawKeyErr) {
@@ -132,6 +202,7 @@ async function main() {
   if (!tExp.ok) body += "\n（翻译接口暂时不可用，以上为英文原文；点开通知看大图）";
   if (isVideo) body += "\n今天是视频，点开通知观看。";
   if (src.indexOf("DEMO_KEY") === 0) body += "\n（本次用 DEMO_KEY 试运行，填自己的 key 更稳）";
+  if (src === "官网页面备用源") body += "\n（NASA 接口暂时故障，本次改从官网页面获取）";
 
   const opts = { openUrl: openUrl };
   if (mediaUrl) opts.mediaUrl = mediaUrl;
