@@ -1,0 +1,26 @@
+#!name = 天气推送（可自定义地区）
+#!desc = 每天 07:50 推天气晨报，每小时检查降雨并提醒。地区和时间都可以在本插件设置里改：填地区名称、纬度、经度即可（地图长按地点可复制坐标，纬度在前）。地区3留空则不用。
+#!author = yanxizaochn
+#!homepage = https://github.com/yanxizaochn/loon-scripts
+#!icon = https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/Weather.png
+#!system = iOS,iPadOS,tvOS,macOS
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-17
+#!tag = 检测工具
+
+[Argument]
+loc1_name = input,"广州白云",type=string,tag=地区1名称,desc=推送里显示的名字，随便填
+loc1_lat = input,23.16,type=number,tag=地区1纬度,desc=地图长按地点复制坐标，纬度在前（如广州白云 23.16）
+loc1_lon = input,113.27,type=number,tag=地区1经度,desc=经度（如广州白云 113.27）
+loc2_name = input,"深圳龙华",type=string,tag=地区2名称,desc=不用第二个地区就把名称清空
+loc2_lat = input,22.65,type=number,tag=地区2纬度
+loc2_lon = input,114.03,type=number,tag=地区2经度
+loc3_name = input,"",type=string,tag=地区3名称,desc=留空不用；要加第三个地区就填名称和坐标
+loc3_lat = input,0,type=number,tag=地区3纬度
+loc3_lon = input,0,type=number,tag=地区3经度
+morning_time = input,"50 7 * * *",type=string,tag=晨报时间,desc=cron 表达式，默认每天 07:50
+rain_time = input,"0 8-22 * * *",type=string,tag=降雨检查时间,desc=cron 表达式，默认 08:00-22:00 每小时一次
+
+[Script]
+cron {morning_time} script-path=https://raw.githubusercontent.com/yanxizaochn/loon-scripts/main/weather-push.js, argument=[morning,{loc1_name},{loc1_lat},{loc1_lon},{loc2_name},{loc2_lat},{loc2_lon},{loc3_name},{loc3_lat},{loc3_lon}], tag=天气晨报, timeout=90
+cron {rain_time} script-path=https://raw.githubusercontent.com/yanxizaochn/loon-scripts/main/weather-push.js, argument=[rain,{loc1_name},{loc1_lat},{loc1_lon},{loc2_name},{loc2_lat},{loc2_lon},{loc3_name},{loc3_lat},{loc3_lon}], tag=降雨提醒, timeout=90
