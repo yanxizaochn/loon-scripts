@@ -1,19 +1,19 @@
 /**
  * 天气推送（Open-Meteo 免 token 版，地区可在插件里自己改）
- * 推荐用法：配合 weather-push.plugin 使用，在 Loon 插件页点开「天气推送」即可改地区名称/经纬度和推送时间。
+ * 推荐用法：配合 weather-push.plugin 使用，在 Loon 插件页点开「天气推送」填市区名即可（如 广州白云、深圳龙华），不用填坐标，脚本会自动查。
  * 也可直接在配置 [Script] 里用：
  *   cron "50 7 * * *" script-path=<本文件链接>, argument="morning", tag=天气晨报, timeout=90
  *   cron "0 8-22 * * *" script-path=<本文件链接>, argument="rain", tag=降雨提醒, timeout=90
- *   argument 也可带地区： "morning::广州白云|23.16|113.27;深圳龙华|22.65|114.03"
+ *   argument 也可带地区： "morning::广州白云;深圳龙华"（填市区名即可，坐标自动查并缓存）
  * morning：每天推一条晨报，含所有地区（今日气温区间、天气、降雨概率、风、空气质量、明日简报）
  * rain：每小时查一次所有地区，某地区未来 3 小时降雨概率 >=50% 或有降水时单独推一条，否则静默；
  *       同一地区同一场雨 3 小时内只提醒一次（按地区分别去重），检查失败时静默
- * 查经纬度：高德/百度地图长按地点即可复制坐标（注意顺序是纬度在前、经度在后）
+ * 地区名查不到时，晨报里会注明；换个写法试试（带上城市名，如「佛山顺德」而不是只写「顺德」）。
  */
 
 const DEFAULT_LOCATIONS = [
-  { name: "广州白云", lat: 23.16, lon: 113.27 },
-  { name: "深圳龙华", lat: 22.65, lon: 114.03 }
+  { name: "广州白云" },
+  { name: "深圳龙华" }
 ];
 
 function validLoc(name, lat, lon) {
@@ -32,11 +32,13 @@ function parseArgs() {
   const arg = (typeof $argument !== "undefined") ? $argument : null;
 
   if (arg && typeof arg === "object" && !Array.isArray(arg)) {
-    // 插件 [Argument] 对象形式：loc1_name/loc1_lat/loc1_lon ...
+    // 插件 [Argument] 对象形式：loc1_name/loc2_name/loc3_name（只填市区名）
     if (arg.mode) mode = String(arg.mode);
     for (let i = 1; i <= 5; i++) {
-      const loc = validLoc(arg["loc" + i + "_name"], arg["loc" + i + "_lat"], arg["loc" + i + "_lon"]);
-      if (loc) locations.push(loc);
+      const nm = String(arg["loc" + i + "_name"] == null ? "" : arg["loc" + i + "_name"]).trim();
+      if (!nm) continue;
+      const withCoords = validLoc(nm, arg["loc" + i + "_lat"], arg["loc" + i + "_lon"]);
+      locations.push(withCoords || { name: nm });
     }
   } else if (arg != null && String(arg).trim() !== "") {
     let str = String(arg).trim();
@@ -44,9 +46,14 @@ function parseArgs() {
     if (str.charAt(0) === "[" && str.charAt(str.length - 1) === "]") {
       const parts = str.slice(1, -1).split(",").map(x => x.trim());
       if (parts[0] === "morning" || parts[0] === "rain") mode = parts.shift();
-      for (let i = 0; i + 2 < parts.length; i += 3) {
-        const loc = validLoc(parts[i], parts[i + 1], parts[i + 2]);
-        if (loc) locations.push(loc);
+      const isTriplet = parts.length >= 3 && isFinite(Number(parts[1])) && isFinite(Number(parts[2])) && parts[1] !== "" && parts[2] !== "";
+      if (isTriplet) {
+        for (let i = 0; i + 2 < parts.length; i += 3) {
+          const loc = validLoc(parts[i], parts[i + 1], parts[i + 2]);
+          if (loc) locations.push(loc);
+        }
+      } else {
+        parts.forEach(nm => { if (nm) locations.push({ name: nm }); });
       }
     } else if (str.indexOf("::") >= 0) {
       // 配置形式： "morning::名称|纬度|经度;名称|纬度|经度"
@@ -57,6 +64,8 @@ function parseArgs() {
         if (p.length === 3) {
           const loc = validLoc(p[0], p[1], p[2]);
           if (loc) locations.push(loc);
+        } else if (item.trim()) {
+          locations.push({ name: item.trim() });
         }
       });
     } else if (str === "morning" || str === "rain") {
@@ -69,7 +78,7 @@ function parseArgs() {
     mode = (new Date().getHours() === 7) ? "morning" : "rain";
   }
   if (locations.length === 0) locations = DEFAULT_LOCATIONS.slice();
-  console.log("天气脚本参数: mode=" + mode + ", 地区=" + locations.map(l => l.name + "(" + l.lat + "," + l.lon + ")").join("; "));
+  console.log("天气脚本参数: mode=" + mode + ", 地区=" + locations.map(l => l.name).join("; "));
   return { mode: mode, locations: locations };
 }
 
@@ -123,7 +132,78 @@ function hourIndex(times) {
   return idx;
 }
 
-async function fetchLocation(loc) {
+function geocodeQueries(name) {
+  const qs = [name];
+  if (name.indexOf("市") < 0 && name.length >= 4) {
+    qs.push(name.slice(0, 2) + "市" + name.slice(2) + "区");
+  }
+  if (!/[区县市]$/.test(name)) qs.push(name + "区");
+  return qs;
+}
+
+async function geocode(name) {
+  const cacheKey = "weather_geo_" + name;
+  try {
+    const cached = $persistentStore.read(cacheKey);
+    if (cached) {
+      const c = JSON.parse(cached);
+      if (c && isFinite(c.lat) && isFinite(c.lon)) return c;
+    }
+  } catch (e) { /* 缓存坏了就重新查 */ }
+
+  // 主查：OpenStreetMap Nominatim（中文区县覆盖好）；优先行政区结果，车站/街道类结果只作兜底
+  let fallback = null;
+  for (const q of geocodeQueries(name)) {
+    try {
+      const url = "https://nominatim.openstreetmap.org/search?q=" + encodeURIComponent(q) + "&format=json&limit=3&accept-language=zh-CN";
+      const r = await new Promise((resolve, reject) => {
+        $httpClient.get({ url: url, timeout: 15000, headers: { "User-Agent": "LoonWeatherPush/1.0" } }, (err, resp, body) => {
+          if (err) return reject(err);
+          try { resolve(JSON.parse(body)); } catch (e) { reject(e); }
+        });
+      });
+      if (Array.isArray(r) && r.length > 0) {
+        const admin = r.find(x => x.type === "administrative" || x.class === "boundary");
+        if (admin) {
+          const out = { lat: Number(admin.lat), lon: Number(admin.lon) };
+          if (isFinite(out.lat) && isFinite(out.lon)) {
+            $persistentStore.write(JSON.stringify(out), cacheKey);
+            return out;
+          }
+        }
+        if (!fallback) {
+          const out = { lat: Number(r[0].lat), lon: Number(r[0].lon) };
+          if (isFinite(out.lat) && isFinite(out.lon)) fallback = out;
+        }
+      }
+    } catch (e) { /* 试下一个写法 */ }
+  }
+  if (fallback) {
+    $persistentStore.write(JSON.stringify(fallback), cacheKey);
+    return fallback;
+  }
+
+  // 兜底：Open-Meteo 地理编码（城市级较准）
+  try {
+    const d = await getJSON("https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(name) + "&count=1&language=zh&format=json");
+    if (d && d.results && d.results[0]) {
+      const out = { lat: Number(d.results[0].latitude), lon: Number(d.results[0].longitude) };
+      if (isFinite(out.lat) && isFinite(out.lon)) {
+        $persistentStore.write(JSON.stringify(out), cacheKey);
+        return out;
+      }
+    }
+  } catch (e) { /* 下面统一报错 */ }
+
+  throw new Error("没找到「" + name + "」，换个写法试试（带上城市名，如「佛山顺德」）");
+}
+
+async function fetchLocation(locIn) {
+  const loc = { name: locIn.name, lat: locIn.lat, lon: locIn.lon };
+  if (!isFinite(loc.lat) || !isFinite(loc.lon)) {
+    const g = await geocode(loc.name);
+    loc.lat = g.lat; loc.lon = g.lon;
+  }
   const fcUrl = "https://api.open-meteo.com/v1/forecast?latitude=" + loc.lat + "&longitude=" + loc.lon +
     "&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m" +
     "&hourly=temperature_2m,precipitation_probability,precipitation,weather_code" +
