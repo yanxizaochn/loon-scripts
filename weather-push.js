@@ -2,9 +2,9 @@
  * 天气推送（Open-Meteo 免 token 版）
  * 用法（Loon [Script]）：
  *   cron "30 7 * * *" script-path=weather-push.js, argument="morning", tag=临汾天气晨报, timeout=60
- *   cron "0 8-22/2 * * *" script-path=weather-push.js, argument="rain", tag=降雨提醒, timeout=60
+ *   cron "0 8-22 * * *" script-path=weather-push.js, argument="rain", tag=降雨提醒, timeout=60
  * morning：每天推一次晨报（今日气温区间、天气、降雨概率、风、空气质量）
- * rain：每 2 小时查一次，未来 3 小时降雨概率 >=50% 或有降水时才推，否则静默
+ * rain：每小时查一次，未来 3 小时降雨概率 >=50% 或有降水时才推，否则静默；同一场雨 3 小时内只提醒一次，避免重复推送
  * 坐标改下面 LAT/LON/CITY 三行即可（当前为临汾市区大致坐标）
  */
 
@@ -91,6 +91,10 @@ async function main() {
       if (mm > 0 && worstCode === null) worstCode = fc.hourly.weather_code[i];
     }
     if (maxProb >= 50 || totalPrecip > 0) {
+      // 同一场雨 3 小时内只提醒一次（每小时检查时避免连推）
+      const last = Number($persistentStore.read("weather_rain_last") || 0);
+      if (Date.now() - last < 3 * 3600 * 1000) return;
+      $persistentStore.write(String(Date.now()), "weather_rain_last");
       $notification.post(
         "🌧 " + CITY + "降雨提醒",
         "未来3小时降雨概率最高 " + maxProb + "%",
