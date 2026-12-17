@@ -44,7 +44,7 @@ function windDesc(kmh) {
 
 function getJSON(url) {
   return new Promise((resolve, reject) => {
-    $httpClient.get({ url: url, timeout: 20 }, (err, resp, body) => {
+    $httpClient.get({ url: url, timeout: 20000 }, (err, resp, body) => {
       if (err) return reject(err);
       try { resolve(JSON.parse(body)); } catch (e) { reject(e); }
     });
@@ -70,6 +70,9 @@ async function main() {
     "&hourly=pm2_5&timezone=Asia%2FShanghai&forecast_days=1";
 
   const fc = await getJSON(fcUrl);
+  if (!fc || fc.error || !fc.hourly || !fc.daily || !fc.current) {
+    throw new Error("天气接口暂时不可用" + (fc && fc.reason ? "（" + fc.reason + "）" : "（返回数据不完整）"));
+  }
   let pm25 = null;
   try {
     const aq = await getJSON(aqUrl);
@@ -124,5 +127,11 @@ async function main() {
 }
 
 main().catch((e) => {
-  $notification.post("天气推送失败", "", String(e && e.message ? e.message : e));
+  const msg = String(e && e.message ? e.message : e);
+  if (mode === "rain") {
+    // 降雨检查每小时跑，失败时静默，避免每小时弹一条失败通知
+    console.log("降雨检查失败（静默）: " + msg);
+  } else {
+    $notification.post("天气推送失败", "", msg);
+  }
 }).finally(() => $done({}));
