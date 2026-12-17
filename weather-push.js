@@ -1,20 +1,81 @@
 /**
- * 天气推送（Open-Meteo 免 token 版，多地区）
- * 用法（Loon [Script]）：
+ * 天气推送（Open-Meteo 免 token 版，地区可在插件里自己改）
+ * 推荐用法：配合 weather-push.plugin 使用，在 Loon 插件页点开「天气推送」即可改地区名称/经纬度和推送时间。
+ * 也可直接在配置 [Script] 里用：
  *   cron "50 7 * * *" script-path=<本文件链接>, argument="morning", tag=天气晨报, timeout=90
  *   cron "0 8-22 * * *" script-path=<本文件链接>, argument="rain", tag=降雨提醒, timeout=90
- * morning：每天推一条晨报，含下面所有地区（今日气温区间、天气、降雨概率、风、空气质量、明日简报）
+ *   argument 也可带地区： "morning::广州白云|23.16|113.27;深圳龙华|22.65|114.03"
+ * morning：每天推一条晨报，含所有地区（今日气温区间、天气、降雨概率、风、空气质量、明日简报）
  * rain：每小时查一次所有地区，某地区未来 3 小时降雨概率 >=50% 或有降水时单独推一条，否则静默；
- *       同一地区同一场雨 3 小时内只提醒一次（按地区分别去重）
- * 改地区：增删下面 LOCATIONS 数组即可（name 显示名，lat 纬度，lon 经度）
+ *       同一地区同一场雨 3 小时内只提醒一次（按地区分别去重），检查失败时静默
+ * 查经纬度：高德/百度地图长按地点即可复制坐标（注意顺序是纬度在前、经度在后）
  */
 
-const LOCATIONS = [
+const DEFAULT_LOCATIONS = [
   { name: "广州白云", lat: 23.16, lon: 113.27 },
   { name: "深圳龙华", lat: 22.65, lon: 114.03 }
 ];
 
-const mode = (typeof $argument !== "undefined" && $argument) ? String($argument) : "morning";
+function validLoc(name, lat, lon) {
+  name = String(name == null ? "" : name).trim();
+  lat = Number(lat); lon = Number(lon);
+  if (!name) return null;
+  if (!isFinite(lat) || !isFinite(lon)) return null;
+  if (lat === 0 && lon === 0) return null;
+  if (lat < -90 || lat > 90 || lon < -180 || lon > 180) return null;
+  return { name: name, lat: lat, lon: lon };
+}
+
+function parseArgs() {
+  let mode = null;
+  let locations = [];
+  const arg = (typeof $argument !== "undefined") ? $argument : null;
+
+  if (arg && typeof arg === "object" && !Array.isArray(arg)) {
+    // 插件 [Argument] 对象形式：loc1_name/loc1_lat/loc1_lon ...
+    if (arg.mode) mode = String(arg.mode);
+    for (let i = 1; i <= 5; i++) {
+      const loc = validLoc(arg["loc" + i + "_name"], arg["loc" + i + "_lat"], arg["loc" + i + "_lon"]);
+      if (loc) locations.push(loc);
+    }
+  } else if (arg != null && String(arg).trim() !== "") {
+    let str = String(arg).trim();
+    // 插件 argument=[morning,名称,纬度,经度,...] 形式
+    if (str.charAt(0) === "[" && str.charAt(str.length - 1) === "]") {
+      const parts = str.slice(1, -1).split(",").map(x => x.trim());
+      if (parts[0] === "morning" || parts[0] === "rain") mode = parts.shift();
+      for (let i = 0; i + 2 < parts.length; i += 3) {
+        const loc = validLoc(parts[i], parts[i + 1], parts[i + 2]);
+        if (loc) locations.push(loc);
+      }
+    } else if (str.indexOf("::") >= 0) {
+      // 配置形式： "morning::名称|纬度|经度;名称|纬度|经度"
+      const seg = str.split("::");
+      mode = seg[0].trim();
+      seg[1].split(";").forEach(item => {
+        const p = item.split("|");
+        if (p.length === 3) {
+          const loc = validLoc(p[0], p[1], p[2]);
+          if (loc) locations.push(loc);
+        }
+      });
+    } else if (str === "morning" || str === "rain") {
+      mode = str;
+    }
+  }
+
+  if (!mode) {
+    // 没拿到模式时按时间推断：07:xx 视为晨报，其余视为降雨检查
+    mode = (new Date().getHours() === 7) ? "morning" : "rain";
+  }
+  if (locations.length === 0) locations = DEFAULT_LOCATIONS.slice();
+  console.log("天气脚本参数: mode=" + mode + ", 地区=" + locations.map(l => l.name + "(" + l.lat + "," + l.lon + ")").join("; "));
+  return { mode: mode, locations: locations };
+}
+
+const PARSED = parseArgs();
+const mode = PARSED.mode;
+const LOCATIONS = PARSED.locations;
 
 const WMO = {
   0: "晴", 1: "大部晴朗", 2: "多云", 3: "阴",
