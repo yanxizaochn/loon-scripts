@@ -34,7 +34,7 @@ function keyCandidates() {
 
 function get(url) {
   return new Promise((resolve, reject) => {
-    $httpClient.get({ url: url, timeout: 30, headers: { "User-Agent": "Loon-NASA-Push/1.0" } }, (err, resp, body) => {
+    $httpClient.get({ url: url, timeout: 30000, headers: { "User-Agent": "Loon-NASA-Push/1.0" } }, (err, resp, body) => {
       if (err) return reject(err);
       resolve({ status: resp && (resp.status || resp.statusCode), body: body });
     });
@@ -90,7 +90,7 @@ async function translateText(text) {
 
 async function main() {
   const candidates = keyCandidates();
-  let data = null, src = "", lastErr = null;
+  let data = null, src = "", lastErr = null, saw5xx = false, sawKeyErr = false;
   for (const cand of candidates) {
     const url = "https://api.nasa.gov/planetary/apod?api_key=" + encodeURIComponent(cand.key) + "&thumbs=true";
     try {
@@ -103,12 +103,17 @@ async function main() {
         $notification.post("NASA 每日一图", "暂无图片", "NASA 正在更新（北京时间 08:00-13:00 为更新时段），稍后再看。");
         return;
       }
-      if (e.status === 429 || e.status === 403 || e.status === 401) continue; // 换下一个 key
+      if (e.status === 429 || e.status === 403 || e.status === 401) { sawKeyErr = true; continue; } // 换下一个 key
+      if (e.status >= 500) { saw5xx = true; continue; } // NASA 上游故障，换 key 也试一遍，最后单独提示
       throw e;
     }
   }
   if (!data) {
-    $notification.post("NASA 每日一图", "所有 key 都被限流或无效", "已逐个试过 " + candidates.map(c => c.src).join("、") + "。把这条通知截图发我，我帮你看是 key 的问题还是网络问题。");
+    if (saw5xx && !sawKeyErr) {
+      $notification.post("NASA 每日一图", "NASA 接口暂时不可用", "NASA 服务器返回 5xx（上游故障），不是 key 的问题，通常过一会儿自动恢复。明天 14:00 会再自动推送。");
+    } else {
+      $notification.post("NASA 每日一图", "所有 key 都被限流或无效", "已逐个试过 " + candidates.map(c => c.src).join("、") + "。把这条通知截图发我，我帮你看是 key 的问题还是网络问题。");
+    }
     return;
   }
 
