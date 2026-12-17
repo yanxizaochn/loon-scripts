@@ -1,0 +1,138 @@
+/**
+ * NASA 每日一图（免 BoxJS 版，中文翻译）
+ * 用法（Loon [Script]，script-path 可填本文件的远程 raw 链接或本地文件名）：
+ *   cron "0 30 13 * * *" script-path=<本文件链接>, argument="在这里填你的NASAkey", tag=NASA每日一图, timeout=120
+ * 注意：key 只写在你自己配置的 argument 里，不要把填了 key 的配置发到公开仓库。
+ * key 填法（三选一，按顺序取）：
+ *   1. 上面 argument 里填的 key（在 Loon 的脚本设置里改 argument 即可，不用碰 BoxJS）
+ *   2. BoxJS 里已填的 key（$persistentStore 的 NASA 缓存，兼容 evilbutcher 版）
+ *   3. 都没有时用 NASA 官方 DEMO_KEY 试运行（限额低，可能被限流；填自己的 key 更稳）
+ * 翻译：先试 translate.googleapis.com，失败再试 translate.google.cn（原作者用的），都失败则推英文原文并注明。
+ * 说明：北京时间 08:00-13:00 是 NASA 更新时段，可能暂时无图，所以定时放在 13:30。
+ */
+
+const ARG_RAW = (typeof $argument !== "undefined" && $argument) ? String($argument).trim() : "";
+
+function boxjsCache() {
+  try {
+    const raw = $persistentStore.read("NASA");
+    if (!raw) return {};
+    return JSON.parse(raw) || {};
+  } catch (e) { return {}; }
+}
+
+function keyCandidates() {
+  const list = [];
+  // argument 可填多个 key，用 | 分隔，逐个试（被限流/无效自动换下一个）
+  ARG_RAW.split("|").map(s => s.trim()).filter(s => s && s.indexOf("填") === -1 && s.length >= 20)
+    .forEach((k, i) => list.push({ key: k, src: "key" + (i + 1) }));
+  const c = boxjsCache();
+  if (c.nasaapi) list.push({ key: String(c.nasaapi).trim(), src: "BoxJS" });
+  list.push({ key: "DEMO_KEY", src: "DEMO_KEY（试运行）" });
+  return list;
+}
+
+function get(url) {
+  return new Promise((resolve, reject) => {
+    $httpClient.get({ url: url, timeout: 30, headers: { "User-Agent": "Loon-NASA-Push/1.0" } }, (err, resp, body) => {
+      if (err) return reject(err);
+      resolve({ status: resp && (resp.status || resp.statusCode), body: body });
+    });
+  });
+}
+
+async function getJSON(url) {
+  const r = await get(url);
+  if (r.status !== 200) {
+    const e = new Error("HTTP " + r.status);
+    e.status = r.status;
+    throw e;
+  }
+  return JSON.parse(r.body);
+}
+
+async function translateOne(text) {
+  const q = encodeURIComponent(text);
+  const urls = [
+    "https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&dj=1&ie=UTF-8&sl=en&tl=zh-CN&q=" + q,
+    "http://translate.google.cn/translate_a/single?client=gtx&dt=t&dj=1&ie=UTF-8&sl=auto&tl=zh_cn&q=" + q
+  ];
+  for (const u of urls) {
+    try {
+      const r = await get(u);
+      if (r.status !== 200) continue;
+      const j = JSON.parse(r.body);
+      if (j && j.sentences) {
+        const t = j.sentences.map(s => s.trans || "").join("");
+        if (t) return t;
+      }
+      if (Array.isArray(j) && Array.isArray(j[0])) {
+        const t = j[0].map(s => (s && s[0]) || "").join("");
+        if (t) return t;
+      }
+    } catch (e) { /* 试下一个端点 */ }
+  }
+  return null;
+}
+
+async function translateText(text) {
+  if (!text) return { text: text, ok: false };
+  // 按句切分逐句翻译，避免单次请求过长
+  const parts = text.match(/[^.!?]+[.!?]+["')\]]*\s*/g) || [text];
+  let out = "";
+  let anyOk = false;
+  for (const p of parts) {
+    const t = await translateOne(p.trim());
+    if (t) { out += t; anyOk = true; } else { out += p; }
+  }
+  return { text: out.trim(), ok: anyOk };
+}
+
+async function main() {
+  const candidates = keyCandidates();
+  let data = null, src = "", lastErr = null;
+  for (const cand of candidates) {
+    const url = "https://api.nasa.gov/planetary/apod?api_key=" + encodeURIComponent(cand.key) + "&thumbs=true";
+    try {
+      data = await getJSON(url);
+      src = cand.src;
+      break;
+    } catch (e) {
+      lastErr = e;
+      if (e.status === 404) {
+        $notification.post("NASA 每日一图", "暂无图片", "NASA 正在更新（北京时间 08:00-13:00 为更新时段），稍后再看。");
+        return;
+      }
+      if (e.status === 429 || e.status === 403 || e.status === 401) continue; // 换下一个 key
+      throw e;
+    }
+  }
+  if (!data) {
+    $notification.post("NASA 每日一图", "所有 key 都被限流或无效", "已逐个试过 " + candidates.map(c => c.src).join("、") + "。把这条通知截图发我，我帮你看是 key 的问题还是网络问题。");
+    return;
+  }
+
+  const titleEn = data.title || "NASA APOD";
+  const expEn = data.explanation || "";
+  const date = data.date || "";
+  const copyright = data.copyright || "NASA";
+  const isVideo = data.media_type === "video";
+  const mediaUrl = isVideo ? (data.thumbnail_url || "") : (data.url || "");
+  const openUrl = data.hdurl || data.url || "https://apod.nasa.gov/apod/astropix.html";
+
+  const tTitle = await translateText(titleEn);
+  const tExp = await translateText(expEn);
+
+  let body = "© " + copyright + " · " + date + "\n" + tExp.text;
+  if (!tExp.ok) body += "\n（翻译接口暂时不可用，以上为英文原文；点开通知看大图）";
+  if (isVideo) body += "\n今天是视频，点开通知观看。";
+  if (src.indexOf("DEMO_KEY") === 0) body += "\n（本次用 DEMO_KEY 试运行，填自己的 key 更稳）";
+
+  const opts = { openUrl: openUrl };
+  if (mediaUrl) opts.mediaUrl = mediaUrl;
+  $notification.post("NASA 每日一图", tTitle.text, body, opts);
+}
+
+main().catch((e) => {
+  $notification.post("NASA 每日一图", "推送失败", String(e && e.message ? e.message : e) + "。把 Loon 脚本日志截图发我看。");
+}).finally(() => $done({}));
