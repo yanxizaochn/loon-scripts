@@ -16,5 +16,5 @@ morning_time = input,"50 7 * * *",type=string,tag=晨报时间,desc=cron 表达�
 rain_time = input,"0 8-22 * * *",type=string,tag=降雨检查时间,desc=cron 表达式，默认 08:00-22:00 每小时一次
 
 [Script]
-cron {morning_time} script-path=https://raw.githubusercontent.com/yanxizaochn/loon-scripts/main/weather-push.js, argument=[morning,{loc1_name},{loc2_name},{loc3_name}], tag=天气晨报, timeout=90
-cron {rain_time} script-path=https://raw.githubusercontent.com/yanxizaochn/loon-scripts/main/weather-push.js, argument=[rain,{loc1_name},{loc2_name},{loc3_name}], tag=降雨提醒, timeout=90
+cron {morning_time} script-path=https://cdn.jsdelivr.net/gh/yanxizaochn/loon-scripts@main/weather-push.js, argument=[morning,{loc1_name},{loc2_name},{loc3_name}], tag=天气晨报, timeout=90
+cron {rain_time} script-path=https://cdn.jsdelivr.net/gh/yanxizaochn/loon-scripts@main/weather-push.js, argument=[rain,{loc1_name},{loc2_name},{loc3_name}], tag=降雨提醒, timeout=90
