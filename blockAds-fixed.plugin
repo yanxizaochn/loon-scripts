@@ -893,7 +893,7 @@ DOMAIN-KEYWORD,apimg.qunliao.info, REJECT
 
 # > 抖音
 # DOMAIN-KEYWORD,bds.snssdk.com, REJECT  # 2026-12-23 抖音激励广告需加载，停用
-DOMAIN-KEYWORD,p3.pstatp.com, REJECT
+# DOMAIN-KEYWORD,p3.pstatp.com, REJECT  # 2026-12-23 抖音激励广告需加载，停用
 
 # > 斗鱼直播
 # hostname = daoyu.sdo.com, rtbapi.douyucdn.cn, staticlive.douyucdn.cn, capi.douyucdn.cn, douyucdn.cn
@@ -1054,7 +1054,7 @@ DOMAIN-KEYWORD,talk.bz.getui.com, REJECT
 # 若有问题自行设置白名单, REJECT
 DOMAIN-SUFFIX, miaozhen.com, REJECT
 DOMAIN-KEYWORD, -ad-sign.byteimg.com, REJECT
-DOMAIN-KEYWORD, -tos.pstatp.com, REJECT
+# DOMAIN-KEYWORD, -tos.pstatp.com, REJECT  # 2026-12-23 抖音激励广告需加载，停用
 DOMAIN-KEYWORD, asiad.byteactivity, REJECT
 # DOMAIN-KEYWORD, pangolin-sdk-toutiao, REJECT  # 2026-12-23 抖音激励广告需加载，停用
 # DOMAIN-KEYWORD, pglstatp-toutiao, REJECT  # 2026-12-23 抖音激励广告需加载，停用
@@ -1886,16 +1886,16 @@ DOMAIN, o2o-ad-log-gateway.alibaba.com, REJECT
 # > 今日头条
 # hostname = p*.pstatp.com
 DOMAIN-KEYWORD,clk.gentags.net, REJECT
-DOMAIN-KEYWORD,dm.pstatp.com, REJECT
+# DOMAIN-KEYWORD,dm.pstatp.com, REJECT  # 2026-12-23 抖音激励广告需加载，停用
 DOMAIN-KEYWORD,dm.bytedance.com, REJECT
 DOMAIN-KEYWORD,uop.umeng.com, REJECT
 DOMAIN-KEYWORD,m.suning.com, REJECT
 DOMAIN-KEYWORD,adshare.toutiao.com, REJECT
 DOMAIN-KEYWORD,tunion-api.m.taobao.com, REJECT
-DOMAIN-KEYWORD,s1.pstatp.com, REJECT
-DOMAIN-KEYWORD,s2.pstatp.com, REJECT
-DOMAIN-KEYWORD,s3.pstatp.com, REJECT
-DOMAIN-KEYWORD,a3.pstatp.com, REJECT
+# DOMAIN-KEYWORD,s1.pstatp.com, REJECT  # 2026-12-23 抖音激励广告需加载，停用
+# DOMAIN-KEYWORD,s2.pstatp.com, REJECT  # 2026-12-23 抖音激励广告需加载，停用
+# DOMAIN-KEYWORD,s3.pstatp.com, REJECT  # 2026-12-23 抖音激励广告需加载，停用
+# DOMAIN-KEYWORD,a3.pstatp.com, REJECT  # 2026-12-23 抖音激励广告需加载，停用
 DOMAIN-KEYWORD,a3.bytecdn.cn, REJECT
 DOMAIN-SUFFIX, ad.toutiao.com, REJECT
 DOMAIN-SUFFIX, dm.toutiao.com, REJECT
@@ -1903,9 +1903,9 @@ DOMAIN-SUFFIX, dsp.toutiao.com, REJECT
 DOMAIN-SUFFIX, nativeapp.toutiao.com, REJECT
 DOMAIN-SUFFIX, partner.toutiao.com, REJECT
 DOMAIN-SUFFIX, track.toutiao.com, REJECT
-DOMAIN-SUFFIX, dm.pstatp.com, REJECT
-DOMAIN-SUFFIX, pb3.pstatp.com, REJECT
-DOMAIN-SUFFIX, s3a.pstatp.com, REJECT
+# DOMAIN-SUFFIX, dm.pstatp.com, REJECT  # 2026-12-23 抖音激励广告需加载，停用
+# DOMAIN-SUFFIX, pb3.pstatp.com, REJECT  # 2026-12-23 抖音激励广告需加载，停用
+# DOMAIN-SUFFIX, s3a.pstatp.com, REJECT  # 2026-12-23 抖音激励广告需加载，停用
 
 # > 金立 (Gionee)
 DOMAIN-SUFFIX, pdl.gionee.com, REJECT
@@ -2094,7 +2094,7 @@ AND,((DOMAIN-KEYWORD,lf),(DOMAIN-KEYWORD,-short.bytetos.com)),REJECT
 # AND,((DOMAIN-KEYWORD,v),(DOMAIN-KEYWORD,-be-pack.pglstatp-toutiao.com)),REJECT  # 2026-12-23 抖音激励广告需加载，停用
 # AND,((DOMAIN-KEYWORD,sf),(DOMAIN-KEYWORD,-be-pack.pglstatp-toutiao.com)),REJECT  # 2026-12-23 抖音激励广告需加载，停用
 # AND,((DOMAIN-KEYWORD,s),(DOMAIN-KEYWORD,-fe-scm.pglstatp-toutiao.com)),REJECT  # 2026-12-23 抖音激励广告需加载，停用
-AND,((DOMAIN-KEYWORD,sf),(DOMAIN-KEYWORD,-ttcdn-tos.pstatp.com)),REJECT
+# AND,((DOMAIN-KEYWORD,sf),(DOMAIN-KEYWORD,-ttcdn-tos.pstatp.com)),REJECT  # 2026-12-23 抖音激励广告需加载，停用
 # AND,((DOMAIN-KEYWORD,sf),(DOMAIN-KEYWORD,-fe-tos.pglstatp-toutiao.com)),REJECT  # 2026-12-23 抖音激励广告需加载，停用
 # AND,((DOMAIN-KEYWORD,sf),(DOMAIN-KEYWORD,-static.i18n-pglstatp.com)),REJECT  # 2026-12-23 抖音激励广告需加载，停用
 # AND,((DOMAIN-KEYWORD,if),(DOMAIN-KEYWORD,-cdn-tos.bytescm.com)),REJECT //误杀  # 2026-12-23 抖音激励广告需加载，停用
@@ -2114,10 +2114,10 @@ DOMAIN,lf-ad-ies.bytecdn.cn,REJECT
 #DOMAIN,is.snssdk.com,REJECT
 # DOMAIN,bds.snssdk.com,REJECT  # 2026-12-23 抖音激励广告需加载，停用
 DOMAIN,dm.bytedance.com,REJECT
-DOMAIN,dm.pstatp.com,REJECT
+# DOMAIN,dm.pstatp.com,REJECT  # 2026-12-23 抖音激励广告需加载，停用
 DOMAIN,dm.toutiao.com,REJECT
 # DOMAIN,log.snssdk.com,REJECT  # 2026-12-23 抖音激励广告需加载，停用
-DOMAIN,s3a.pstatp.com,REJECT
+# DOMAIN,s3a.pstatp.com,REJECT  # 2026-12-23 抖音激励广告需加载，停用
 # DOMAIN,sdfp.snssdk.com,REJECT  # 2026-12-23 抖音激励广告需加载，停用
 DOMAIN,tosv.boe.byted.org,REJECT
 DOMAIN,tosv.byted.org,REJECT
@@ -2738,7 +2738,7 @@ AND, ((DOMAIN-KEYWORD, lf), (DOMAIN-KEYWORD, -short.bytetos.com)), REJECT
 # AND, ((DOMAIN-KEYWORD, v), (DOMAIN-KEYWORD, -be-pack.pglstatp-toutiao.com)), REJECT  # 2026-12-23 抖音激励广告需加载，停用
 # AND, ((DOMAIN-KEYWORD, sf), (DOMAIN-KEYWORD, -be-pack.pglstatp-toutiao.com)), REJECT  # 2026-12-23 抖音激励广告需加载，停用
 # AND, ((DOMAIN-KEYWORD, s), (DOMAIN-KEYWORD, -fe-scm.pglstatp-toutiao.com)), REJECT  # 2026-12-23 抖音激励广告需加载，停用
-AND, ((DOMAIN-KEYWORD, sf), (DOMAIN-KEYWORD, -ttcdn-tos.pstatp.com)), REJECT
+# AND, ((DOMAIN-KEYWORD, sf), (DOMAIN-KEYWORD, -ttcdn-tos.pstatp.com)), REJECT  # 2026-12-23 抖音激励广告需加载，停用
 # AND, ((DOMAIN-KEYWORD, p), (DOMAIN-KEYWORD, -be-pack-sign.pglstatp-toutiao.com)), REJECT // 被更精细的规则替代
 # AND, ((DOMAIN-KEYWORD, sf), (DOMAIN-KEYWORD, -fe-tos.pglstatp-toutiao.com)), REJECT // 被复写替代
 # AND, ((DOMAIN-KEYWORD, sf), (DOMAIN-KEYWORD, -static.i18n-pglstatp.com)), REJECT  # 2026-12-23 抖音激励广告需加载，停用
@@ -2758,10 +2758,10 @@ DOMAIN, mon.zijieapi.com, REJECT
 #DOMAIN, is.snssdk.com, REJECT
 # DOMAIN, bds.snssdk.com, REJECT  # 2026-12-23 抖音激励广告需加载，停用
 DOMAIN, dm.bytedance.com, REJECT
-DOMAIN, dm.pstatp.com, REJECT
+# DOMAIN, dm.pstatp.com, REJECT  # 2026-12-23 抖音激励广告需加载，停用
 DOMAIN, dm.toutiao.com, REJECT
 # DOMAIN, log.snssdk.com, REJECT  # 2026-12-23 抖音激励广告需加载，停用
-DOMAIN, s3a.pstatp.com, REJECT
+# DOMAIN, s3a.pstatp.com, REJECT  # 2026-12-23 抖音激励广告需加载，停用
 # DOMAIN, sdfp.snssdk.com, REJECT  # 2026-12-23 抖音激励广告需加载，停用
 DOMAIN, tosv.boe.byted.org, REJECT
 DOMAIN, tosv.byted.org, REJECT
@@ -4294,9 +4294,9 @@ DOMAIN-SUFFIX, dsp.toutiao.com, REJECT
 DOMAIN-SUFFIX, nativeapp.toutiao.com, REJECT
 DOMAIN-SUFFIX, partner.toutiao.com, REJECT
 DOMAIN-SUFFIX, track.toutiao.com, REJECT
-DOMAIN-SUFFIX, dm.pstatp.com, REJECT
-DOMAIN-SUFFIX, pb3.pstatp.com, REJECT
-DOMAIN-SUFFIX, s3a.pstatp.com, REJECT
+# DOMAIN-SUFFIX, dm.pstatp.com, REJECT  # 2026-12-23 抖音激励广告需加载，停用
+# DOMAIN-SUFFIX, pb3.pstatp.com, REJECT  # 2026-12-23 抖音激励广告需加载，停用
+# DOMAIN-SUFFIX, s3a.pstatp.com, REJECT  # 2026-12-23 抖音激励广告需加载，停用
 
 # > 作业帮
 # hostname = syh.zybang.com, www.zybang.com
@@ -5041,8 +5041,8 @@ request if ${url} ~= /^https?:\/\/static\.95508\.com\/mmg\/ciop\/sysabbr\/cmep\/
 # request if ${url} ~= /^https?:\/\/.+\.(pglstatp-toutiao|pstatp)\.com\/obj\/ad-pattern\/renderer/i then reject(404)  # 2026-12-23 抖音激励广告需加载，停用rewrite
 # request if ${url} ~= /^https?:\/\/gurd\.snssdk\.com\/src\/server\/v3\/package/i then reject(404)  # 2026-12-23 抖音激励广告需加载，停用rewrite
 request if ${url} ~= /^https?:\/\/.+\.byteimg.com\/tos-cn-i-1yzifmftcy\/(.+)-jpeg\.jpeg/i then reject(404)
-request if ${url} ~= /^https?:\/\/.+\.pstatp\.com\/obj\/mosaic-legacy\/.+\?from\=ad/i then reject(404)
-request if ${url} ~= /^https?:\/\/.+\.pstatp\.com\/bytecom\/resource\/track_log\/src\/.+/i then reject(404)
+# request if ${url} ~= /^https?:\/\/.+\.pstatp\.com\/obj\/mosaic-legacy\/.+\?from\=ad/i then reject(404)  # 2026-12-23 抖音激励广告需加载，停用
+# request if ${url} ~= /^https?:\/\/.+\.pstatp\.com\/bytecom\/resource\/track_log\/src\/.+/i then reject(404)  # 2026-12-23 抖音激励广告需加载，停用
 # request if ${url} ~= /^https?:\/\/.+\.snssdk\.com\/video\/play\/1\/toutiao\/.+\/mp4/i then reject(404)  # 2026-12-23 抖音激励广告需加载，停用rewrite
 # request if ${url} ~= /^https?:\/\/.+\.snssdk.com\/api\/ad\/.+/i then reject(404)  # 2026-12-23 抖音激励广告需加载，停用rewrite
 request if ${url} ~= /^https?:\/\/.+\.byteimg\.com\/ad-app-package/i then reject(404)
@@ -5496,8 +5496,8 @@ request if ${url} ~= /^https?:\/\/api\.sogaha\.cn\/ssp\/ad\/get\?ip/i then rejec
 # > 今日头条
 # hostname = p*.pstatp.com
 # 感谢【Jörgen Frecht】分享
-request if ${url} ~= /^https?:\/\/p\d\.pstatp.com\/origin/i then reject(404)
-request if ${url} ~= /^https?:\/\/pb\d\.pstatp.com\/origin/i then reject(404)
+# request if ${url} ~= /^https?:\/\/p\d\.pstatp.com\/origin/i then reject(404)  # 2026-12-23 抖音激励广告需加载，停用
+# request if ${url} ~= /^https?:\/\/pb\d\.pstatp.com\/origin/i then reject(404)  # 2026-12-23 抖音激励广告需加载，停用
 
 # > 金山词霸
 # hostname = dict-mobile.iciba.com, mobile-pic.cache.iciba.com, service.iciba.com, *.kingsoft-office-service.com
@@ -6185,13 +6185,13 @@ request if ${url} ~= /^https?:\/\/app2\.autoimg\.cn\/apppdfs\//i then reject_img
 # hostname = webcast-open.douyin.com, beta-luna.douyin.com, ether-pack.pangolin-sdk-toutiao.com, api-access.pangolin-sdk-toutiao?.com, sf*-fe-tos.pglstatp-toutiao.com, lf-cdn-tos.bytescm.com
 # 感谢【可莉】分享
 # 发现页面 正在直播
-request if ${url} ~= /^https:\/\/webcast-open\.douyin\.com\/webcast\/openapi\/feed\/\?/i then reject_dict(200)
+# request if ${url} ~= /^https:\/\/webcast-open\.douyin\.com\/webcast\/openapi\/feed\/\?/i then reject_dict(200)  # 2026-12-23 抖音激励广告需加载，停用
 # 播放器界面 - 关联提示语及你关注的人喜欢了
-response if ${url} ~= /^https:\/\/beta-luna\.douyin\.com\/luna\/card\?/i then response.json.replace(["card_items[0].priority_display", "card_items[0].is_show", "preview_guide"], [false, false, null])
+# response if ${url} ~= /^https:\/\/beta-luna\.douyin\.com\/luna\/card\?/i then response.json.replace(["card_items[0].priority_display", "card_items[0].is_show", "preview_guide"], [false, false, null])  # 2026-12-23 抖音激励广告需加载，停用
 # 歌曲详情 - 热门视频
-response if ${url} ~= /^https:\/\/beta-luna\.douyin\.com\/luna\/more-panel\?/i then response.json.delete("blocks[1]")
+# response if ${url} ~= /^https:\/\/beta-luna\.douyin\.com\/luna\/more-panel\?/i then response.json.delete("blocks[1]")  # 2026-12-23 抖音激励广告需加载，停用
 # 邀请开通会员弹窗
-request if ${url} ~= /^https:\/\/beta-luna\.douyin\.com\/luna\/commerce\/v2\/commerce_info\?/i then reject_dict(200)
+# request if ${url} ~= /^https:\/\/beta-luna\.douyin\.com\/luna\/commerce\/v2\/commerce_info\?/i then reject_dict(200)  # 2026-12-23 抖音激励广告需加载，停用
 # 字节跳动广告
 # request if ${url} ~= /^https:\/\/ether-pack\.pangolin-sdk-toutiao\.com\/union\/endcard\//i then reject(404)  # 2026-12-23 抖音激励广告需加载，停用rewrite
 # request if ${url} ~= /^https:\/\/api-access\.pangolin-sdk-toutiao\d?\.com\/api\/ad\//i then reject(404)  # 2026-12-23 抖音激励广告需加载，停用rewrite
@@ -8199,7 +8199,7 @@ response if ${url} ~= /^https?:\/\/open-cms-api\.(uc|quark)\.cn\/open-cms/i then
 
 # > 快手联盟,优量汇,穿山甲「广告联盟」
 # hostname = api-access.pangolin-sdk-toutiao.com, mi.gdt.qq.com, open.e.kuaishou.com
-response if ${url} ~= /^https:\/\/(api-access\.pangolin-sdk-toutiao\.com\/api\/ad\/union\/sdk\/get_ads|open\.e\.kuaishou\.com\/rest\/e\/v3\/open\/univ$|mi\.gdt\.qq\.com\/gdt_mview\.fcg\?)/i then script("https://raw.githubusercontent.com/app2smile/rules/master/js/adsense.js") with enable=${glgclmmg_enable}, tag="快手联盟", timeout=60, requires_body=true
+# response if ${url} ~= /^https:\/\/(api-access\.pangolin-sdk-toutiao\.com\/api\/ad\/union\/sdk\/get_ads|open\.e\.kuaishou\.com\/rest\/e\/v3\/open\/univ$|mi\.gdt\.qq\.com\/gdt_mview\.fcg\?)/i then script("https://raw.githubusercontent.com/app2smile/rules/master/js/adsense.js") with enable=${glgclmmg_enable}, tag="快手联盟", timeout=60, requires_body=true  # 2026-12-23 抖音激励广告需加载，停用
 
 # > Keep
 # hostname = api.gotokeep.com, kad.gotokeep.com, static1.keepcdn.com
