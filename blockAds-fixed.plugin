@@ -892,8 +892,8 @@ DOMAIN-KEYWORD,p6-pack.byteimg.com, REJECT
 DOMAIN-KEYWORD,apimg.qunliao.info, REJECT
 
 # > 抖音
-DOMAIN-KEYWORD,bds.snssdk.com, REJECT
-DOMAIN-KEYWORD,p3.pstatp.com, REJECT
+# DOMAIN-KEYWORD,bds.snssdk.com, REJECT  # 2026-12-23 抖音广告需加载（跳广告插件），已停用
+# DOMAIN-KEYWORD,p3.pstatp.com, REJECT  # 2026-12-23 抖音广告需加载（跳广告插件），已停用
 
 # > 斗鱼直播
 # hostname = daoyu.sdo.com, rtbapi.douyucdn.cn, staticlive.douyucdn.cn, capi.douyucdn.cn, douyucdn.cn
@@ -6185,13 +6185,13 @@ request if ${url} ~= /^https?:\/\/app2\.autoimg\.cn\/apppdfs\//i then reject_img
 # hostname = webcast-open.douyin.com, beta-luna.douyin.com, ether-pack.pangolin-sdk-toutiao.com, api-access.pangolin-sdk-toutiao?.com, sf*-fe-tos.pglstatp-toutiao.com, lf-cdn-tos.bytescm.com
 # 感谢【可莉】分享
 # 发现页面 正在直播
-request if ${url} ~= /^https:\/\/webcast-open\.douyin\.com\/webcast\/openapi\/feed\/\?/i then reject_dict(200)
+# request if ${url} ~= /^https:\/\/webcast-open\.douyin\.com\/webcast\/openapi\/feed\/\?/i then reject_dict(200)  # 2026-12-23 抖音广告需加载，已停用
 # 播放器界面 - 关联提示语及你关注的人喜欢了
-response if ${url} ~= /^https:\/\/beta-luna\.douyin\.com\/luna\/card\?/i then response.json.replace(["card_items[0].priority_display", "card_items[0].is_show", "preview_guide"], [false, false, null])
+# response if ${url} ~= /^https:\/\/beta-luna\.douyin\.com\/luna\/card\?/i then response.json.replace(["card_items[0].priority_display", "card_items[0].is_show", "preview_guide"], [false, false, null])  # 2026-12-23 抖音广告需加载，已停用
 # 歌曲详情 - 热门视频
-response if ${url} ~= /^https:\/\/beta-luna\.douyin\.com\/luna\/more-panel\?/i then response.json.delete("blocks[1]")
+# response if ${url} ~= /^https:\/\/beta-luna\.douyin\.com\/luna\/more-panel\?/i then response.json.delete("blocks[1]")  # 2026-12-23 抖音广告需加载，已停用
 # 邀请开通会员弹窗
-request if ${url} ~= /^https:\/\/beta-luna\.douyin\.com\/luna\/commerce\/v2\/commerce_info\?/i then reject_dict(200)
+# request if ${url} ~= /^https:\/\/beta-luna\.douyin\.com\/luna\/commerce\/v2\/commerce_info\?/i then reject_dict(200)  # 2026-12-23 抖音广告需加载，已停用
 # 字节跳动广告
 request if ${url} ~= /^https:\/\/ether-pack\.pangolin-sdk-toutiao\.com\/union\/endcard\//i then reject(404)
 request if ${url} ~= /^https:\/\/api-access\.pangolin-sdk-toutiao\d?\.com\/api\/ad\//i then reject(404)
