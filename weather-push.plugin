@@ -2,7 +2,7 @@
 #!desc = 每天 07:50 推天气晨报，每小时检查降雨并提醒。地区填市区名即可（如 广州白云、深圳龙华、佛山顺德），不用填坐标，脚本会自动查。地区3留空则不用，推送时间也可以改。
 #!author = yanxizaochn
 #!homepage = https://github.com/yanxizaochn/loon-scripts
-#!icon = https://cdn.jsdelivr.net/gh/yanxizaochn/loon-icons@main/Apple_Weather.png
+#!icon = https://cdn.jsdelivr.net/gh/yanxizaochn/loon-icons@main/CaiYunWeatherLige.png
 #!system = iOS,iPadOS,tvOS,macOS
 #!loon_version = 3.5.1(983)
 #!date = 2026-12-17
